@@ -13,6 +13,10 @@ Sigue tu progreso en videojuegos marcando pines y textos sobre las imágenes de 
 ![Chrome / Edge](https://img.shields.io/badge/Chrome%20%7C%20Edge-soportado-ff006e?style=flat-square&logo=googlechrome&logoColor=white)
 ![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=flat-square&logo=leaflet&logoColor=white)
 
+[![Invítame una Poción](https://img.shields.io/badge/Inv%C3%ADtame%20una-Poci%C3%B3n-003087?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/sauloloDev)
+
+[Funciones](#-funciones) · [Inicio rápido](#-inicio-rápido) · [Controles](#️-controles) · [Guía](#-guía-completa) · [Invítame una Poción](#-invítame-una-poción) · [Autor](#-autor)
+
 <img src="docs/screenshots/visor.png" alt="Visor de Waypoint: mapa de un continente con pines, textos, selector de mapas y panel de progreso" width="100%">
 
 </div>
@@ -24,11 +28,11 @@ Sigue tu progreso en videojuegos marcando pines y textos sobre las imágenes de 
 Los mapas interactivos de los juegos grandes están en webs llenas de anuncios, solo para los juegos populares y sin tu progreso.
 **Waypoint** es tu propio mapa interactivo, para **cualquier juego**: cargas la imagen del mapa, pones pines donde hay cofres, jefes o secretos, y los vas marcando como **encontrados** hasta llegar al **100 %**.
 
-- 🗺️ **Tus mapas**: cualquier imagen JPG, PNG o WebP, aunque sea enorme.
-- 📍 **Pines y textos**: 74 iconos pixel art, 8 colores, notas y rótulos.
-- ✅ **Progreso**: marca lo encontrado y mira el porcentaje del mapa y del juego.
-- 🔒 **Privado y sin conexión**: todo vive en tu navegador. Sin cuentas, sin servidor, sin internet.
-- 🕹️ **Estética arcade**: neón, letra pixel y scanlines.
+- **Tus mapas**: cualquier imagen JPG, PNG o WebP, aunque sea enorme.
+- **Pines y textos**: 74 iconos pixel art, 8 colores, notas y rótulos.
+- **Progreso**: marca lo encontrado y mira el porcentaje del mapa y del juego.
+- **Privado y sin conexión**: todo vive en tu navegador. Sin cuentas, sin servidor, sin internet.
+- **Estética arcade**: neón, letra pixel y scanlines.
 
 ---
 
@@ -37,13 +41,13 @@ Los mapas interactivos de los juegos grandes están en webs llenas de anuncios, 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>🎮 Una carpeta por juego</h3>
+      <h3>Una carpeta por juego</h3>
       Crea tus juegos con su portada (archivo, arrastrar o <kbd>Ctrl</kbd>+<kbd>V</kbd>). El último que usaste va primero.
       <br><br>
       <img src="docs/screenshots/inicio.png" alt="Inicio con las tarjetas de los juegos">
     </td>
     <td width="50%" valign="top">
-      <h3>🗂️ Biblioteca de mapas</h3>
+      <h3>Biblioteca de mapas</h3>
       Arrastra varias imágenes a la vez dentro de un juego. Se guardan con su resolución original.
       <br><br>
       <img src="docs/screenshots/biblioteca.png" alt="Biblioteca con los mapas de un juego">
@@ -51,13 +55,13 @@ Los mapas interactivos de los juegos grandes están en webs llenas de anuncios, 
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>📍 Pines con icono, color y nota</h3>
+      <h3>Pines con icono, color y nota</h3>
       74 iconos en 9 categorías (lugares, enemigos, tesoros, vehículos…) y una categoría <b>Recientes</b> con los 6 últimos que usaste en el juego.
       <br><br>
       <img src="docs/screenshots/editor-pin.png" alt="Panel Añadir pin con el selector de iconos y la categoría Recientes">
     </td>
     <td width="50%" valign="top">
-      <h3>👁️ Encontrado / pendiente</h3>
+      <h3>Encontrado / pendiente</h3>
       Un clic en el ojo del popup marca el pin como encontrado: queda translúcido y suma al progreso.
       <br><br>
       <img src="docs/screenshots/popup-pin.png" alt="Popup de un pin con nota y el botón ojo de encontrado">
@@ -65,13 +69,13 @@ Los mapas interactivos de los juegos grandes están en webs llenas de anuncios, 
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🔤 Textos sobre el mapa</h3>
+      <h3>Textos sobre el mapa</h3>
       Rótulos en letra pixel para nombrar regiones, ciudades o avisos. También se pueden marcar como encontrados.
       <br><br>
       <img src="docs/screenshots/editor-texto.png" alt="Panel Añadir texto con un rótulo rojo sobre el mapa">
     </td>
     <td width="50%" valign="top">
-      <h3>📊 Progreso estilo HUD</h3>
+      <h3>Progreso estilo HUD</h3>
       Encontrados del mapa y del juego, barra de bloques, filtros Pendientes / Encontrados y <b>COMPLETADO</b> al llegar al 100 %.
       <br><br>
       <img src="docs/screenshots/mapa-espacial.png" alt="Mapa espacial con el panel de progreso desplegado">
@@ -79,13 +83,13 @@ Los mapas interactivos de los juegos grandes están en webs llenas de anuncios, 
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🧹 Empezar de cero</h3>
+      <h3>Empezar de cero</h3>
       <b>Limpiar mapa</b> o <b>Limpiar juego</b> borra todos los pines y textos de una vez, con confirmación. Las imágenes quedan como las cargaste.
       <br><br>
       <img src="docs/screenshots/limpiar-juego.png" alt="Diálogo de confirmación de Limpiar juego">
     </td>
     <td width="50%" valign="top">
-      <h3>🔍 Visor fluido</h3>
+      <h3>Visor fluido</h3>
       <ul>
         <li>Zoom suave con la rueda, hacia el cursor</li>
         <li>Zoom con touchpad: pellizcar o deslizar con dos dedos</li>
@@ -129,7 +133,7 @@ Eso es todo: sin instalar nada, sin servidor y sin internet.
 | Colocar el borrador | Arrastrarlo o hacer clic en el mapa |
 | Mover un pin o texto | Mantener pulsado y arrastrar (se guarda al soltar) |
 | Ver / editar / borrar | Clic en el pin o texto → popup |
-| Marcar encontrado | Botón 👁️ del popup |
+| Marcar encontrado | Botón ojo del popup |
 | Tamaño real / ajustar | Botón **1:1** |
 | Pantalla completa | Botón de pantalla completa (salir: el mismo botón o <kbd>Esc</kbd>) |
 | Cerrar paneles, popups y diálogos | <kbd>Esc</kbd> |
@@ -140,7 +144,7 @@ Eso es todo: sin instalar nada, sin servidor y sin internet.
 ## 📖 Guía completa
 
 <details>
-<summary><b>🎮 Juegos (inicio)</b></summary>
+<summary><b>Juegos (inicio)</b></summary>
 
 El inicio muestra una tarjeta por juego, tipo carátula. Los mapas siempre están dentro de un juego.
 
@@ -156,7 +160,7 @@ El inicio muestra una tarjeta por juego, tipo carátula. Los mapas siempre está
 </details>
 
 <details>
-<summary><b>🗂️ Mapas de un juego</b></summary>
+<summary><b>Mapas de un juego</b></summary>
 
 - **Cargar mapas**: botón *Cargar mapas* o arrastra las imágenes sobre la ventana. Puedes cargar varias a la vez.
 - **Formatos**: JPG, PNG y WebP. Los demás archivos se saltan con un aviso.
@@ -167,7 +171,7 @@ El inicio muestra una tarjeta por juego, tipo carátula. Los mapas siempre está
 </details>
 
 <details>
-<summary><b>🔍 Visor</b></summary>
+<summary><b>Visor</b></summary>
 
 - **Panel lateral** (arriba a la izquierda): **← Mapas**, el juego y el mapa. Empieza plegado; la pestaña **▶** lo abre.
   - **Selector de mapas**: con 2 o más mapas en el juego, la lista de mapas (miniatura y nombre) para saltar de uno a otro sin volver a la biblioteca.
@@ -180,7 +184,7 @@ El inicio muestra una tarjeta por juego, tipo carátula. Los mapas siempre está
 </details>
 
 <details>
-<summary><b>📍 Pines</b></summary>
+<summary><b>Pines</b></summary>
 
 Marcas con icono, color, nombre y nota, en el sitio exacto de la imagen. No cambian de tamaño en pantalla con el zoom.
 
@@ -191,7 +195,7 @@ Marcas con icono, color, nombre y nota, en el sitio exacto de la imagen. No camb
   - **Recientes**: la primera categoría, con los 6 últimos iconos distintos que usaste en el juego. El icono elegido se marca también en su categoría.
   - **Último usado**: el borrador cae con el icono y el color del último pin del juego.
   - **Guardar** lo deja en el mapa; **Cancelar** o <kbd>Esc</kbd> lo descartan.
-- **Ver**: pasa el ratón para ver el nombre; clic para el popup con nota, 👁️, *Editar* y *Borrar*.
+- **Ver**: pasa el ratón para ver el nombre; clic para el popup con nota, ojo, *Editar* y *Borrar*.
 - **Encontrado**: el ojo del popup lo marca; el pin queda translúcido. Otro clic lo devuelve a pendiente.
 - **Mover**: mantén pulsado y arrastra; se guarda al soltar.
 - **Editar**: cambia nombre, nota, icono, color, tamaño y posición. No cambia si está encontrado.
@@ -200,7 +204,7 @@ Marcas con icono, color, nombre y nota, en el sitio exacto de la imagen. No camb
 </details>
 
 <details>
-<summary><b>🔤 Textos</b></summary>
+<summary><b>Textos</b></summary>
 
 Rótulos en letra pixel con contorno y sin fondo, para nombrar regiones, ciudades o ríos.
 
@@ -211,7 +215,7 @@ Rótulos en letra pixel con contorno y sin fondo, para nombrar regiones, ciudade
 </details>
 
 <details>
-<summary><b>📊 Progreso, filtros y limpiar</b></summary>
+<summary><b>Progreso, filtros y limpiar</b></summary>
 
 Panel tipo HUD arriba a la derecha, **plegado** al entrar (una píldora con "encontrados/total" del mapa). Púlsalo para desplegarlo:
 
@@ -258,6 +262,25 @@ docs/          capturas de este README
 
 La documentación técnica está en [`CLAUDE.md`](CLAUDE.md).
 
+<details>
+<summary><b>Flujo de trabajo (SDD) y commits</b></summary>
+
+El proyecto sigue *Spec-Driven Development*:
+
+1. Cada función se define en `specs/NN-slug.md` (objetivo, alcance, plan, criterios de aceptación).
+2. Cuando la spec está **Aprobada**, se implementa paso a paso en la rama `spec-NN-slug`.
+3. Se pasan las pruebas de aceptación, la spec pasa a **Implementado** y la rama se fusiona en `main`.
+
+Los commits usan un emoji y un tipo, con la spec como referencia:
+
+```text
+✨feat(SPEC-14): add new pin icons, found texts, recent icons and map/game clearing
+```
+
+Tipos: `✨feat`, `🐛fix`, `📝docs`, `♻️refactor`, `💄style`, `🚀build`, `🔧config`, `🧪test`, `⚡️perf`, `👷ci`.
+
+</details>
+
 ---
 
 ## 🗺️ Próximamente
@@ -276,7 +299,58 @@ La documentación técnica está en [`CLAUDE.md`](CLAUDE.md).
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) — SIL Open Font License 1.1 (`vendor/fonts/jetbrains-mono/OFL.txt`).
 - Iconos, favicon y mapas de demostración: dibujados para Waypoint.
 
-<div align="center">
-<br>
-<sub>Hecho con ❤️ y muchas horas buscando cofres.</sub>
-</div>
+---
+
+## 🧪 Invítame una Poción
+
+Waypoint es gratis y lo seguirá siendo. Sin anuncios, sin cuentas y sin cofres de pago.
+
+Eso sí: dibujar 74 iconos pixel art, pelearse con el zoom de Leaflet hasta que la rueda fuera suave, conseguir que un pin no cayera encima de otro y escribir 14 specs con sus pruebas dejó a este desarrollador con el HP en rojo.
+
+Si Waypoint te ayudó a llegar al 100 % y quieres devolverle algo de vida, puedes invitarme un café (o una Poción, que en la tienda del último pueblo sale más cara):
+
+- **Desde Colombia:** Bancolombia, cuenta de ahorros n.º `23015881151` (Saul Echeverri)
+- **Desde otros países:** [paypal.me/sauloloDev](https://paypal.me/sauloloDev)
+
+Es totalmente voluntario. Si no puedes o no quieres, igual eres bienvenido: compártelo, reporta errores o simplemente úsalo para completar tus juegos. Eso también cuenta como XPoción.
+
+---
+
+## 👤 Autor
+
+<p align="center">
+  <img src="docs/logo-saul.png" width="96" alt="Logo personal de Saul Echeverri"><br>
+  <strong>Saul Echeverri Duque (Saulolo)</strong><br>
+  <sub>Desarrollador de software y gamer</sub>
+</p>
+
+<p align="center">
+  <a href="https://github.com/saulolo"><img src="https://img.shields.io/badge/GitHub-saulolo-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub saulolo"></a>
+  <a href="mailto:saulolo@gmail.com"><img src="https://img.shields.io/badge/Correo-saulolo%40gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Correo saulolo@gmail.com"></a>
+  <a href="https://www.linkedin.com/in/saul-echeverri-duque"><img src="https://img.shields.io/badge/LinkedIn-saul--echeverri--duque-0A66C2?style=flat-square" alt="LinkedIn saul-echeverri-duque"></a>
+</p>
+
+¡Hola! Soy Saul. De día escribo código; de noche, cuando el trabajo lo permite, sigo subiendo de nivel en algún RPG. Y en cada juego grande me pasaba lo mismo: el mapa interactivo estaba en una web llena de anuncios, no existía para el juego que yo jugaba o no recordaba qué cofres ya había abierto. Así nació Waypoint.
+
+Hacer que una app funcione con doble clic, sin servidor ni internet, resultó ser su propia mazmorra: módulos que no cargan desde `file://`, imágenes de mapas más grandes que la pantalla, un zoom que había que reescribir y IndexedDB guardándolo todo en el navegador. Cada piso se subió igual que en el trabajo: entendiendo el problema, probando y sin rendirse.
+
+**Formación**
+
+- Ingeniero de Software (Universidad de Antioquia y SENA, Colombia).
+
+**Trayectoria**
+
+Más de 7 años desarrollando microservicios con Java, Spring Boot y Angular, programando desde 2019:
+
+- [IAS Software](https://www.ias.com.co/): Desarrollador de Software Full Stack
+- [Cidenet](https://cidenet.net/): Analista de Desarrollo
+- Convertic: Analista de Desarrollo
+
+¿Encontraste un error o tienes una idea para un pin nuevo? Abre un *issue* en este repositorio. Y si quieres hablar de código o de juegos, escríbeme: las dos conversaciones me gustan igual.
+
+---
+
+<p align="center">
+  Hecho con ❤️ y muchas horas buscando cofres por <strong>Saulolo</strong><br>
+  <img src="docs/logo-saul.png" width="48" alt="Logo personal de Saul Echeverri">
+</p>
