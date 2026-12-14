@@ -1,5 +1,6 @@
 /*
- * Servicio de mapas (dentro de un juego): importar, listar, renombrar, borrar y abrir.
+ * Servicio de mapas (dentro de un juego): importar, listar, renombrar, borrar, abrir y limpiar sus
+ * pines y textos (SPEC 14).
  * Orquesta image-service (imágenes) y maps-repository (persistencia).
  * No toca el DOM de la UI.
  */
@@ -239,6 +240,58 @@
     return repository.remove(id);
   }
 
+  function mapIdsOfGame(gameId) {
+    return repository.listByGame(gameId).then(function (maps) {
+      return maps.map(function (map) {
+        return map.id;
+      });
+    });
+  }
+
+  /**
+   * "Limpiar mapa" (SPEC 14): borra todos los pines y textos del mapa en una transacción.
+   * No toca el mapa, su imagen ni sus filtros.
+   * @param {string} id
+   * @returns {Promise<void>} Rechaza con MapNotFoundError (sin borrar) si el mapa no existe.
+   */
+  function clearMap(id) {
+    return repository.get(id).then(function (map) {
+      if (!map) {
+        throw new MapNotFoundError(id);
+      }
+      return repository.clearAnnotations([id]);
+    });
+  }
+
+  /**
+   * "Limpiar juego" (SPEC 14): borra los pines y textos de todos los mapas del juego en una transacción.
+   * @param {string} gameId
+   * @returns {Promise<void>} Un juego sin mapas no hace nada.
+   */
+  function clearGame(gameId) {
+    return mapIdsOfGame(gameId).then(repository.clearAnnotations);
+  }
+
+  /**
+   * @param {string} id
+   * @returns {Promise<{pins: number, labels: number}>} Pines y textos del mapa.
+   */
+  function annotationCounts(id) {
+    return repository.countAnnotations([id]);
+  }
+
+  /**
+   * @param {string} gameId
+   * @returns {Promise<{pins: number, labels: number, maps: number}>} Pines y textos de todos los mapas del juego.
+   */
+  function gameAnnotationCounts(gameId) {
+    return mapIdsOfGame(gameId).then(function (ids) {
+      return repository.countAnnotations(ids).then(function (counts) {
+        return { pins: counts.pins, labels: counts.labels, maps: ids.length };
+      });
+    });
+  }
+
   /**
    * Abre un mapa: devuelve metadatos + imagen original y actualiza lastOpenedAt
    * del mapa y lastUsedAt de su juego.
@@ -281,5 +334,9 @@
     setHidePending: setHidePending,
     remove: remove,
     open: open,
+    clearMap: clearMap,
+    clearGame: clearGame,
+    annotationCounts: annotationCounts,
+    gameAnnotationCounts: gameAnnotationCounts,
   };
 })(window.Waypoint);

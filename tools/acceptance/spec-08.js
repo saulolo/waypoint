@@ -168,8 +168,8 @@
   const pr = picker().getBoundingClientRect(), er = editor().getBoundingClientRect();
   const cats = $$(".pin-picker__category").map((c) => ({ label: c.querySelector(".pin-picker__toggle").textContent, n: c.querySelectorAll(".pin-picker__radio").length }));
   const allLabels = $$(".pin-picker__label").map((l) => l.textContent.trim());
-  ok("13_picker_layout", !picker().hidden && pr.right <= er.left && cats.map((c) => c.label).join("|") === "Por defecto|Localizaciones|Enemigos|Tesoros|Equipo|Misiones|Información|Viaje"
-    && cats.map((c) => c.n).join(",") === "1,9,8,7,6,6,8,9" && allLabels.length === 54 && allLabels.every(Boolean),
+  ok("13_picker_layout", !picker().hidden && pr.right <= er.left && cats.map((c) => c.label).join("|") === "Por defecto|Localizaciones|Enemigos|Tesoros|Equipo|Misiones|Información|Viaje|Vehículos"
+    && cats.map((c) => c.n).join(",") === "1,15,8,11,6,10,8,6,9" && allLabels.length === 74 && allLabels.every(Boolean),
     { gap: er.left - pr.right, cats });
   const ids = icons.CATEGORIES.flatMap((c) => c.icons.map((i) => i.id));
   ok("14_icon_names", icons.label("shop") === "Compras" && icons.label("quest") === "Misión principal"
@@ -180,14 +180,14 @@
   const visibleRadios = () => $$(".pin-picker__radio").filter((r) => r.offsetParent !== null).length;
   const initialState = state(), initialVisible = visibleRadios();
   await clickEl(toggleOf("Tesoros"), 200);
-  const tesorosOpen = toggleOf("Tesoros").getAttribute("aria-expanded") === "true" && visibleRadios() === 15;
+  const tesorosOpen = toggleOf("Tesoros").getAttribute("aria-expanded") === "true" && visibleRadios() === 19;
   await clickEl(toggleOf("Tesoros"), 200);
   const tesorosClosed = toggleOf("Tesoros").getAttribute("aria-expanded") === "false" && visibleRadios() === 8;
-  toggleOf("Viaje").focus(); await window.cdpKey("Enter"); await sleep(250);
-  const viajeEnter = toggleOf("Viaje").getAttribute("aria-expanded") === "true";
+  toggleOf("Vehículos").focus(); await window.cdpKey("Enter"); await sleep(250);
+  const viajeEnter = toggleOf("Vehículos").getAttribute("aria-expanded") === "true";
   // Elegir un icono
   await clickEl($('.pin-picker__radio[value="boat"]'), 250);
-  const viajeStill = toggleOf("Viaje").getAttribute("aria-expanded") === "true";
+  const viajeStill = toggleOf("Vehículos").getAttribute("aria-expanded") === "true";
   ok("15_collapsible_categories", initialState.join() === "Información" && initialVisible === 8 && tesorosOpen && tesorosClosed && viajeEnter && viajeStill,
     { initialState, initialVisible, tesorosOpen, tesorosClosed, viajeEnter, viajeStill });
   ok("17_choose_icon", glyphIs(draftEl(), "boat") && $(".pin-editor__icon-text").textContent === "Barco" && !picker().hidden,

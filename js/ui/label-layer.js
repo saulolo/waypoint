@@ -8,6 +8,9 @@
  *   layer.startEditing(id);       // SPEC 11: quita el texto del mapa mientras se edita (sigue en memoria)
  *   layer.stopEditing(id, label); // lo vuelve a pintar con los datos nuevos, o los originales con null
  *   layer.focus(id);       // foco en el texto; false si no está pintado
+ *   layer.count();         // SPEC 14: nº de textos del mapa en memoria (también el que se edita)
+ *   layer.clear();         // SPEC 14 ("Limpiar"): quita todos los textos de la capa y de memoria
+ *   options.onCountChange(n) // SPEC 14: tras load, add, borrar y clear (nunca tras destroy)
  *   layer.destroy();       // quita marcadores y listeners (antes de leafletMap.remove())
  *
  * Cada texto es un L.Marker con L.divIcon de tamaño 0 anclado en el punto guardado; dentro, el texto
@@ -17,6 +20,9 @@
  * onEdit(label)) y "Borrar" (con dialog.confirm). El popup se cierra
  * con su ×, Esc o un clic en el mapa. Clic sostenido y arrastre mueve el texto (dentro de la imagen)
  * y guarda la posición al soltar. Los filtros de pines (SPEC 09) no les afectan.
+ * Encontrado (SPEC 14): el popup lleva en la cabecera el botón ojo de los pines (alterna `found`,
+ * cambio al momento y vuelta atrás con aviso si falla). Si `found === true` lleva `.label--found`:
+ * texto y contorno translúcidos. No cuenta en el progreso (SPEC 12) ni lo ocultan los filtros.
  * En los modos de añadir (setPlacing) siguen moviéndose, pero sin popup: un clic sin arrastre lleva
  * el borrador a ese punto.
  *
@@ -67,7 +73,11 @@
   function divIcon(style, extraClass) {
     var half = Math.ceil(style.size / 2);
     return L.divIcon({
-      className: "label label--" + colorKey(style.color) + (extraClass ? " " + extraClass : ""),
+      className:
+        "label label--" +
+        colorKey(style.color) +
+        (style.found === true ? " label--found" : "") +
+        (extraClass ? " " + extraClass : ""),
       html: glyph(style),
       iconSize: [0, 0],
       iconAnchor: [0, 0],
@@ -83,10 +93,69 @@
     var labels = {}; // id → texto (todos, también el que está en edición)
     var popups = {}; // id → L.Popup (se desligan del texto en los modos de añadir y se vuelven a ligar)
     var placeHandler = null; // modo de añadir: clic en un texto guardado → handler(latLng)
+    var foundButtons = {}; // id → botón ojo del popup (SPEC 14)
+
+    // Pinta el estado "encontrado": clase en el icono (y en sus opciones, para que sobreviva a un
+    // remove/addTo) y el aspecto del botón del popup, como paintFound de pin-layer.js.
+    function paintFound(label) {
+      var found = label.found === true;
+      var marker = savedLabels[label.id];
+      if (marker) {
+        var icon = marker.options.icon;
+        var base = (icon.options.className || "").replace(" label--found", "");
+        icon.options.className = base + (found ? " label--found" : "");
+        var node = marker.getElement();
+        if (node) {
+          node.classList.toggle("label--found", found);
+        }
+      }
+      var button = foundButtons[label.id];
+      if (button) {
+        button.setAttribute("aria-pressed", found ? "true" : "false");
+        button.title = found ? "Marcar como pendiente" : "Marcar como encontrado";
+        // Los dos SVG se quedan en el DOM (si se quitara el clicado, Leaflet cerraría el popup);
+        // toggleAttribute: los SVG no tienen la propiedad `hidden`.
+        button.firstChild.toggleAttribute("hidden", found);
+        button.lastChild.toggleAttribute("hidden", !found);
+      }
+    }
+
+    // Alterna el estado al momento y lo guarda; si falla, vuelve al anterior con aviso.
+    function toggleFound(label) {
+      var previous = label.found === true;
+      label.found = !previous;
+      paintFound(label);
+      labelService.setFound(label.id, label.found).catch(function (error) {
+        if (destroyed) {
+          return;
+        }
+        console.error("[label-layer] No se pudo marcar el texto:", error);
+        notice.show("No se pudo marcar el texto.", { type: "error" });
+        label.found = previous;
+        paintFound(label);
+      });
+    }
+
+    function foundButton(label) {
+      var button = el("button", "pin-popup__found label-popup__found");
+      button.type = "button";
+      button.setAttribute("aria-label", "Encontrado");
+      button.innerHTML = pinLayer.FOUND_ICONS;
+      foundButtons[label.id] = button;
+      button.addEventListener("click", function () {
+        toggleFound(label);
+      });
+      paintFound(label);
+      return button;
+    }
 
     function popupContent(label) {
       var box = el("div", "pin-popup__body");
-      box.appendChild(el("h2", "pin-popup__name label-popup__text", label.text));
+      // Cabecera: texto a la izquierda y el ojo "Encontrado" arriba a la derecha (junto a la ×).
+      var header = el("div", "pin-popup__header");
+      header.appendChild(el("h2", "pin-popup__name label-popup__text", label.text));
+      header.appendChild(foundButton(label));
+      box.appendChild(header);
       if (label.note) {
         box.appendChild(el("p", "pin-popup__note", label.note));
       }
@@ -109,6 +178,16 @@
       actions.appendChild(del);
       box.appendChild(actions);
       return box;
+    }
+
+    function count() {
+      return Object.keys(labels).length;
+    }
+
+    function emitCount() {
+      if (options.onCountChange && !destroyed) {
+        options.onCountChange(count());
+      }
     }
 
     // Borrar pide confirmación; el popup sigue abierto mientras tanto (cancelar deja todo igual).
@@ -135,7 +214,9 @@
                 delete savedLabels[label.id];
                 delete popups[label.id];
               }
+              delete foundButtons[label.id];
               delete labels[label.id];
+              emitCount();
             },
             function (error) {
               console.error("[label-layer] No se pudo borrar el texto:", error);
@@ -201,7 +282,9 @@
     // Registra un texto y lo pinta.
     function add(label) {
       labels[label.id] = label;
-      return show(label);
+      var marker = show(label);
+      emitCount();
+      return marker;
     }
 
     function show(label) {
@@ -260,7 +343,10 @@
           if (destroyed) {
             return;
           }
-          labels.forEach(add);
+          labels.forEach(function (label) {
+            register(label);
+          });
+          emitCount();
         })
         .catch(function (error) {
           if (destroyed) {
@@ -296,6 +382,7 @@
       }
       delete savedLabels[id];
       delete popups[id];
+      delete foundButtons[id];
       marker.remove(); // cierra también su popup
     }
 
@@ -341,6 +428,28 @@
       return true;
     }
 
+    // Carga: registra y pinta sin avisar uno a uno (load emite una vez al final).
+    function register(label) {
+      labels[label.id] = label;
+      show(label);
+    }
+
+    /**
+     * "Limpiar mapa" / "Limpiar juego" (SPEC 14): el visor ya los borró de IndexedDB; aquí se quitan
+     * todos de la capa y de memoria. Cierra antes el popup abierto.
+     */
+    function clear() {
+      leafletMap.closePopup();
+      Object.keys(savedLabels).forEach(function (id) {
+        savedLabels[id].remove();
+      });
+      savedLabels = {};
+      popups = {};
+      foundButtons = {};
+      labels = {};
+      emitCount();
+    }
+
     function destroy() {
       destroyed = true;
       placeHandler = null;
@@ -350,6 +459,7 @@
       });
       savedLabels = {};
       popups = {};
+      foundButtons = {};
       labels = {};
     }
 
@@ -360,6 +470,8 @@
       startEditing: startEditing,
       stopEditing: stopEditing,
       focus: focus,
+      count: count,
+      clear: clear,
       destroy: destroy,
     };
   }

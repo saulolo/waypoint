@@ -255,3 +255,26 @@
     transition: none;
   }
 }
+
+/* ---------- Limpiar mapa / juego (SPEC 14) ---------- */
+
+/* Bajo los filtros, separados por una raya: acción destructiva, aparte de los filtros. */
+.viewer__progress-clear {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+/* .btn pequeño, como los del popup del pin; un botón solo ocupa la fila entera. */
+.viewer__progress-clear .btn {
+  padding: var(--space-2) var(--space-2);
+  font-size: var(--font-size-pixel-xs);
+}
+
+.viewer__progress-clear .btn:only-child,
+.viewer__progress-clear .btn[hidden] + .btn,
+.viewer__progress-clear .btn:first-child:has(+ .btn[hidden]) {
+  grid-column: 1 / -1;
+}

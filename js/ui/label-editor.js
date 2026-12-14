@@ -27,6 +27,8 @@
  * cuenta como clic en el mapa, y arrastrarlos los mueve a ellos.
  *
  * El borrador empieza siempre con el estilo por defecto (labelService.DEFAULT_STYLE: Blanco, 12 px).
+ * Al editar un texto encontrado (SPEC 14), el borrador lleva .label--found; guardar lo conserva
+ * (labelService.update no toca found).
  *
  * "Guardar" (deshabilitado con "Texto" vacío o solo espacios) crea el texto, llama a onSaved(label)
  * para que el visor lo pinte como texto guardado y cierra. Si falla, avisa y panel y borrador siguen.
@@ -171,6 +173,7 @@
         text: hasText() ? draft.text : PLACEHOLDER,
         color: draft.color,
         size: draft.size,
+        found: editing ? editing.found === true : false, // SPEC 14: un texto encontrado se edita translúcido
       };
     }
 

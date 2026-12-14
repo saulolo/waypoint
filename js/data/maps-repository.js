@@ -2,7 +2,7 @@
  * Repositorio de mapas: CRUD sobre los stores "maps", "images", "markers" y "labels".
  * No toca el DOM ni conoce la UI.
  *
- * Las operaciones que tocan varios stores (add, remove) usan una sola transacción:
+ * Las operaciones que tocan varios stores (add, remove, clearAnnotations) usan una sola transacción:
  * o se aplica todo o nada.
  * Los errores de IndexedDB (p. ej. QuotaExceededError) se propagan tal cual,
  * para que la capa de servicios decida qué hacer.
@@ -159,7 +159,55 @@
     });
   }
 
+  /**
+   * Borra todos los marcadores y textos de esos mapas en una sola transacción (SPEC 14,
+   * "Limpiar mapa" / "Limpiar juego"): o se borra todo o nada. No toca maps ni images.
+   * @param {string[]} mapIds
+   * @returns {Promise<void>}
+   */
+  function clearAnnotations(mapIds) {
+    if (!mapIds.length) {
+      return Promise.resolve();
+    }
+    return transaction([STORES.markers, STORES.labels], "readwrite").then(function (tx) {
+      var markers = tx.objectStore(STORES.markers);
+      var labels = tx.objectStore(STORES.labels);
+      mapIds.forEach(function (mapId) {
+        deleteByMap(markers, mapId);
+        deleteByMap(labels, mapId);
+      });
+      return done(tx);
+    });
+  }
+
+  /**
+   * Cuenta los marcadores y textos de esos mapas (SPEC 14), con el índice mapId.
+   * @param {string[]} mapIds
+   * @returns {Promise<{pins: number, labels: number}>}
+   */
+  function countAnnotations(mapIds) {
+    if (!mapIds.length) {
+      return Promise.resolve({ pins: 0, labels: 0 });
+    }
+    return transaction([STORES.markers, STORES.labels], "readonly").then(function (tx) {
+      var counts = { pins: 0, labels: 0 };
+      mapIds.forEach(function (mapId) {
+        result(tx.objectStore(STORES.markers).index("mapId").count(mapId)).then(function (n) {
+          counts.pins += n;
+        });
+        result(tx.objectStore(STORES.labels).index("mapId").count(mapId)).then(function (n) {
+          counts.labels += n;
+        });
+      });
+      return done(tx).then(function () {
+        return counts;
+      });
+    });
+  }
+
   Waypoint.data.mapsRepository = {
+    clearAnnotations: clearAnnotations,
+    countAnnotations: countAnnotations,
     add: add,
     list: list,
     listByGame: listByGame,
