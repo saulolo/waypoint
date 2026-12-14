@@ -9,6 +9,7 @@
  *   hud.setGame({ total, found } | null);  // lo mismo para todo el juego; null → "—" (no disponible)
  *   hud.setFilters({ pending, found });  // true = ese tipo de pin se ve (aria-pressed, sin raya)
  *   hud.setFiltersEnabled(b);      // los filtros, deshabilitados hasta que los pines estén cargados
+ *   hud.setClearable({ map, game }); // SPEC 14: muestra u oculta "Limpiar mapa" / "Limpiar juego"
  *   hud.destroy();                 // lo quita del DOM
  *
  * Plegado al crearlo (SPEC 12, enmienda; el estado no se guarda). El botón .viewer__progress-toggle lo
@@ -22,6 +23,10 @@
  * Estados de la línea del mapa: sin pines → "Sin pines" en lugar del porcentaje y la línea atenuada;
  * todos encontrados → "COMPLETADO" en neón verde. Si se llega a él marcando un pin en vivo
  * (sube `found`), lleva además un `.flicker` breve, una vez; al abrir un mapa ya completo, fijo.
+ *
+ * "Limpiar mapa" y "Limpiar juego" (SPEC 14): dos .btn--danger bajo los filtros, solo con el panel
+ * desplegado. Ocultos hasta que el visor diga que hay algo que borrar (setClearable). Pulsarlos llama a
+ * onClear("map" | "game"); la confirmación y el borrado los hace el visor.
  *
  * Bloques encendidos: floor(found / total × 20); porcentaje: floor(found / total × 100).
  * Con total 0, ninguno y 0 %. Solo presentación: las cifras se las da el visor.
@@ -144,7 +149,7 @@
   }
 
   /**
-   * @param {{ onToggleFilter?: function("pending" | "found") }} [options]
+   * @param {{ onToggleFilter?: function("pending" | "found"), onClear?: function("map" | "game") }} [options]
    */
   function create(options) {
     options = options || {};
@@ -196,6 +201,26 @@
       filterGroup.appendChild(button);
     });
     body.appendChild(filterGroup);
+
+    // Limpiar (SPEC 14), bajo los filtros. Cada botón se oculta si no hay nada que borrar.
+    var clearGroup = el("div", "viewer__progress-clear");
+    var clearButtons = {};
+    [
+      ["map", "Limpiar mapa"],
+      ["game", "Limpiar juego"],
+    ].forEach(function (pair) {
+      var button = el("button", "btn btn--danger viewer__progress-clear-btn", pair[1]);
+      button.type = "button";
+      button.dataset.clear = pair[0];
+      button.addEventListener("click", function () {
+        if (options.onClear) {
+          options.onClear(pair[0]);
+        }
+      });
+      clearButtons[pair[0]] = button;
+      clearGroup.appendChild(button);
+    });
+    body.appendChild(clearGroup);
 
     root.appendChild(head);
     root.appendChild(body);
@@ -270,6 +295,13 @@
       });
     }
 
+    /** @param {{map: boolean, game: boolean}} clearable  true = hay pines o textos que borrar. */
+    function setClearable(clearable) {
+      clearButtons.map.hidden = clearable.map !== true;
+      clearButtons.game.hidden = clearable.game !== true;
+      clearGroup.hidden = clearButtons.map.hidden && clearButtons.game.hidden;
+    }
+
     /** @param {{total, found}|null} counts  null: no se pudo leer el juego. */
     function setGame(counts) {
       gameLine.render(counts ? { total: counts.total, found: counts.found } : null);
@@ -283,6 +315,7 @@
     setMap(mapCounts);
     setGame(null); // hasta que llegue la cifra del juego
     setFilters({ pending: true, found: true });
+    setClearable({ map: false, game: false });
 
     return {
       el: root,
@@ -290,6 +323,7 @@
       setGame: setGame,
       setFilters: setFilters,
       setFiltersEnabled: setFiltersEnabled,
+      setClearable: setClearable,
       destroy: destroy,
     };
   }

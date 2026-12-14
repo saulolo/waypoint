@@ -1,7 +1,7 @@
 /*
  * Servicio de marcadores (pines, SPEC 08): validar, crear, listar, mover, editar (SPEC 11),
  * marcar como encontrado (SPEC 09), borrar, deducir el estilo del último pin guardado en un juego
- * y contar el progreso de pines del juego (SPEC 12).
+ * contar el progreso de pines del juego (SPEC 12) y listar sus iconos usados más recientes (SPEC 14).
  * No conoce el catálogo de iconos (es presentación, vive en js/ui/pin-icons.js):
  * solo comprueba que `icon` sea un texto no vacío. El nombre por defecto lo pone la UI.
  * No toca el DOM de la UI.
@@ -216,6 +216,30 @@
   }
 
   /**
+   * Iconos usados más recientemente en el juego (SPEC 14, categoría "Recientes" del selector):
+   * ids distintos, ordenados por el createdAt más alto de cada uno (el más reciente primero).
+   * No filtra ids desconocidos: el catálogo es de la UI.
+   * @param {string} gameId
+   * @param {number} limit  como mucho, cuántos devolver
+   * @returns {Promise<string[]>} [] si el juego no tiene pines.
+   */
+  function recentIcons(gameId, limit) {
+    return markersOfGame(gameId).then(function (markers) {
+      var latest = {}; // icon → createdAt más alto
+      markers.forEach(function (marker) {
+        if (!(marker.icon in latest) || marker.createdAt > latest[marker.icon]) {
+          latest[marker.icon] = marker.createdAt;
+        }
+      });
+      return Object.keys(latest)
+        .sort(function (a, b) {
+          return latest[b] - latest[a];
+        })
+        .slice(0, limit);
+    });
+  }
+
+  /**
    * Progreso de pines del juego (SPEC 12): todos los pines de todos sus mapas,
    * encontrados o no (found ausente = false).
    * @param {string} gameId
@@ -248,6 +272,7 @@
     setFound: setFound,
     remove: remove,
     lastStyle: lastStyle,
+    recentIcons: recentIcons,
     progressByGame: progressByGame,
   };
 })(window.Waypoint);

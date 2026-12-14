@@ -32,6 +32,10 @@
  *   - Progreso (SPEC 12): Waypoint.ui.progressHud, arriba a la derecha y hermano del escenario,
  *     con las cifras de pins.counts() que llegan por onCountsChange. La línea del juego es
  *     otherMaps + mapa: otherMaps = progressByGame − pins.counts(), leído una vez al cargar los pines.
+ *   - Limpiar (SPEC 14): "Limpiar mapa" / "Limpiar juego" del panel de progreso. Visibles si hay pines o
+ *     textos (mapa: pins.counts() + labels.count(); juego: además otherMaps y otherLabels, leídos una
+ *     vez). Al pulsar: recuento de IndexedDB, dialog.confirm, mapService.clearMap / clearGame y
+ *     pins.clear() + labels.clear(); aviso de éxito o de error.
  * Al salir se quitan el handler de rueda y el de fullscreenchange, se sale de pantalla completa,
  * se cancelan los paneles de pin y de texto si están abiertos, se destruyen las capas de pines y de textos
  * y el panel de progreso, se destruye el mapa Leaflet y se revocan los
@@ -105,7 +109,102 @@
       map: { total: 0, found: 0 }, // de pins.counts()
       otherMaps: null, // { total, found } del resto de mapas del juego; null = no disponible
       loaded: false, // pins.load() terminado: los cambios siguientes son en vivo
+      labels: 0, // textos del mapa abierto (labels.count(), SPEC 14)
+      otherLabels: 0, // textos del resto de mapas del juego (SPEC 14), leídos una vez
     };
+    var gameName = null; // para el mensaje de "Limpiar juego" (SPEC 14)
+
+    // "Limpiar mapa" / "Limpiar juego" (SPEC 14): cada botón solo si hay algo que borrar.
+    function updateClearable() {
+      if (!hud) {
+        return;
+      }
+      var mapHasAny = progress.map.total > 0 || progress.labels > 0;
+      var othersHaveAny = (progress.otherMaps && progress.otherMaps.total > 0) || progress.otherLabels > 0;
+      hud.setClearable({ map: mapHasAny, game: mapHasAny || othersHaveAny });
+    }
+
+    // Textos del resto del juego (SPEC 14), una vez tras cargar los del mapa. Si falla, solo consola.
+    function loadGameLabels(gameId) {
+      mapService
+        .gameAnnotationCounts(gameId)
+        .then(function (game) {
+          if (!alive || !labels) {
+            return;
+          }
+          progress.otherLabels = Math.max(0, game.labels - labels.count());
+          updateClearable();
+        })
+        .catch(function (error) {
+          if (alive) {
+            console.error("[viewer] No se pudieron contar los textos del juego:", error);
+          }
+        });
+    }
+
+    function plural(n, one, many) {
+      return n + " " + (n === 1 ? one : many);
+    }
+
+    // Pide el recuento, confirma y borra. scope: "map" | "game".
+    function confirmClear(scope, map) {
+      if (!pins || !labels) {
+        return;
+      }
+      var isGame = scope === "game";
+      var failMessage = isGame ? "No se pudo limpiar el juego." : "No se pudo limpiar el mapa.";
+      function fail(error) {
+        if (!alive) {
+          return;
+        }
+        console.error("[viewer] No se pudo limpiar:", error);
+        notice.show(failMessage, { type: "error" });
+      }
+      leafletMap.closePopup();
+      (isGame ? mapService.gameAnnotationCounts(map.gameId) : mapService.annotationCounts(map.id))
+        .then(function (counts) {
+          if (!alive) {
+            return;
+          }
+          if (counts.pins + counts.labels === 0) {
+            updateClearable();
+            return;
+          }
+          var what = plural(counts.pins, "pin", "pines") + " y " + plural(counts.labels, "texto", "textos");
+          var where = isGame
+            ? (counts.maps === 1 ? "1 mapa" : "los " + counts.maps + " mapas") + " de «" + (gameName || "este juego") + "»"
+            : "«" + map.name + "»";
+          return Waypoint.ui.dialog
+            .confirm({
+              title: isGame ? "¿Limpiar juego?" : "¿Limpiar mapa?",
+              message: "Se borrarán " + what + " de " + where + ". No se puede deshacer.",
+              confirmLabel: "Borrar",
+              danger: true,
+            })
+            .then(function (confirmed) {
+              if (!confirmed || !alive) {
+                return;
+              }
+              return (isGame ? mapService.clearGame(map.gameId) : mapService.clearMap(map.id)).then(function () {
+                if (!alive) {
+                  return;
+                }
+                if (isGame) {
+                  if (progress.otherMaps) {
+                    progress.otherMaps = { total: 0, found: 0 };
+                  }
+                  progress.otherLabels = 0;
+                }
+                pins.clear(); // emite onCountsChange: cifras del mapa a 0/0 y favicon normal
+                labels.clear();
+                renderProgress();
+                updateClearable();
+                notice.show(isGame ? "Juego limpio." : "Mapa limpio.", { type: "success" });
+              }, fail);
+            });
+        })
+        .catch(fail);
+    }
 
     // Cifras del panel: mapa y juego (otherMaps + mapa, o "—" si no se pudo leer el juego).
     function renderProgress(live) {
@@ -138,6 +237,7 @@
             found: Math.max(0, game.found - loaded.found),
           };
           renderProgress();
+          updateClearable();
         })
         .catch(function (error) {
           if (!alive) {
@@ -393,6 +493,9 @@
         onToggleFilter: function (key) {
           toggleFilter(key === "found" ? FILTERS[1] : FILTERS[0]);
         },
+        onClear: function (scope) {
+          confirmClear(scope, map);
+        },
       });
       root.appendChild(hud.el);
 
@@ -405,6 +508,7 @@
           if (alive) {
             progress.map = counts;
             renderProgress(progress.loaded);
+            updateClearable();
             // Favicon verde con el mapa completado (SPEC 13), misma regla que "COMPLETADO".
             favicon.setComplete(counts.total > 0 && counts.found === counts.total);
           }
@@ -426,8 +530,18 @@
         onEdit: function (label) {
           openLabelEditor(map, label);
         },
+        onCountChange: function (n) {
+          if (alive) {
+            progress.labels = n;
+            updateClearable();
+          }
+        },
       });
-      labels.load();
+      labels.load().then(function () {
+        if (alive) {
+          loadGameLabels(map.gameId);
+        }
+      });
     }
 
     // El panel izquierdo tapa el mapa solo si está expandido y fuera de pantalla completa.
@@ -700,6 +814,7 @@
           .get(result.map.gameId)
           .then(function (game) {
             if (alive) {
+              gameName = game.name;
               showGame(game);
             }
           })

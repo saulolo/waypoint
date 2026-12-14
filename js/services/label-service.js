@@ -1,5 +1,6 @@
 /*
- * Servicio de textos sobre el mapa (SPEC 10): validar, crear, listar, mover, editar (SPEC 11) y borrar.
+ * Servicio de textos sobre el mapa (SPEC 10): validar, crear, listar, mover, editar (SPEC 11),
+ * marcar como encontrado (SPEC 14) y borrar.
  * Usa los mismos colores que los pines (markerService.COLORS).
  * No toca el DOM de la UI.
  */
@@ -85,6 +86,7 @@
       note: valid.note,
       color: valid.color,
       size: valid.size,
+      found: false,
       createdAt: Date.now(),
     };
     return repository.add(label).then(function () {
@@ -126,7 +128,7 @@
 
   /**
    * Edita un texto (SPEC 11): posición y campos, con las mismas reglas que create.
-   * Conserva id, mapId y createdAt.
+   * Conserva id, mapId, createdAt y found (SPEC 14).
    * @param {string} id
    * @param {{x, y, text, note, color, size}} fields
    * @returns {Promise<object>} El texto actualizado.
@@ -140,6 +142,25 @@
       return Promise.reject(error);
     }
     return repository.update(id, valid).then(function (label) {
+      if (!label) {
+        throw new InvalidLabelError("El texto no existe: " + id);
+      }
+      return label;
+    });
+  }
+
+  /**
+   * Marca o desmarca un texto como encontrado (SPEC 14): solo cambia found (createdAt no cambia).
+   * @param {string} id
+   * @param {boolean} found
+   * @returns {Promise<object>} El texto actualizado.
+   *   Rechaza con InvalidLabelError (sin escribir) si found no es booleano, o si el texto no existe.
+   */
+  function setFound(id, found) {
+    if (typeof found !== "boolean") {
+      return Promise.reject(new InvalidLabelError("found debe ser booleano."));
+    }
+    return repository.update(id, { found: found }).then(function (label) {
       if (!label) {
         throw new InvalidLabelError("El texto no existe: " + id);
       }
@@ -167,6 +188,7 @@
     listByMap: listByMap,
     move: move,
     update: update,
+    setFound: setFound,
     remove: remove,
   };
 })(window.Waypoint);

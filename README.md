@@ -1,153 +1,282 @@
-# Waypoint
+<div align="center">
 
-App web local para seguir tu progreso en videojuegos sobre sus mapas grandes.
-Creas una carpeta por juego (con su portada), cargas dentro las imágenes de sus mapas, se guardan en tu navegador y las abres con zoom y arrastre.
+<img src="img/favicon.svg" alt="" width="72" height="72">
 
-> Estado: **SPEC 13** (juegos con portada, biblioteca de mapas en orden alfabético y visor con zoom fluido, panel lateral plegable con selector de mapas, controles de vista, pines sobre el mapa, pines encontrados con filtro, textos sobre el mapa, edición de pines y textos y panel de progreso de pines, con tema visual arcade retro y favicon pixel art).
->
-> **Aviso de la versión SPEC 03:** al actualizar desde la versión anterior, los mapas que ya tenías guardados se **borran** (ahora todo mapa pertenece a un juego). Si quieres conservar alguno, vuelve a cargarlo dentro de un juego.
+# WAYPOINT
 
-## Requisitos
+**Tu mapa, tu 100 %.**
+Sigue tu progreso en videojuegos marcando pines y textos sobre las imágenes de sus mapas.
 
-- **Chrome o Edge** (Chromium). Firefox y Safari no están soportados.
-- Nada más: sin instalación, sin servidor y sin conexión a internet.
+![Vanilla JS](https://img.shields.io/badge/vanilla-JS-f7df1e?style=flat-square&logo=javascript&logoColor=black)
+![Sin build](https://img.shields.io/badge/sin_build-doble_clic-00f5ff?style=flat-square)
+![Offline](https://img.shields.io/badge/100%25-offline-00ff88?style=flat-square)
+![Chrome / Edge](https://img.shields.io/badge/Chrome%20%7C%20Edge-soportado-ff006e?style=flat-square&logo=googlechrome&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=flat-square&logo=leaflet&logoColor=white)
 
-## Cómo abrirla
+<img src="docs/screenshots/visor.png" alt="Visor de Waypoint: mapa de un continente con pines, textos, selector de mapas y panel de progreso" width="100%">
 
-Haz doble clic en `index.html`. Se abre en el navegador desde el disco (`file://`).
+</div>
 
-Si Windows lo abre con otro navegador: clic derecho → *Abrir con* → Chrome o Edge.
+---
 
-## Uso
+## ¿Qué es Waypoint?
 
-### Juegos (inicio)
+Los mapas interactivos de los juegos grandes están en webs llenas de anuncios, solo para los juegos populares y sin tu progreso.
+**Waypoint** es tu propio mapa interactivo, para **cualquier juego**: cargas la imagen del mapa, pones pines donde hay cofres, jefes o secretos, y los vas marcando como **encontrados** hasta llegar al **100 %**.
+
+- 🗺️ **Tus mapas**: cualquier imagen JPG, PNG o WebP, aunque sea enorme.
+- 📍 **Pines y textos**: 74 iconos pixel art, 8 colores, notas y rótulos.
+- ✅ **Progreso**: marca lo encontrado y mira el porcentaje del mapa y del juego.
+- 🔒 **Privado y sin conexión**: todo vive en tu navegador. Sin cuentas, sin servidor, sin internet.
+- 🕹️ **Estética arcade**: neón, letra pixel y scanlines.
+
+---
+
+## ✨ Funciones
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎮 Una carpeta por juego</h3>
+      Crea tus juegos con su portada (archivo, arrastrar o <kbd>Ctrl</kbd>+<kbd>V</kbd>). El último que usaste va primero.
+      <br><br>
+      <img src="docs/screenshots/inicio.png" alt="Inicio con las tarjetas de los juegos">
+    </td>
+    <td width="50%" valign="top">
+      <h3>🗂️ Biblioteca de mapas</h3>
+      Arrastra varias imágenes a la vez dentro de un juego. Se guardan con su resolución original.
+      <br><br>
+      <img src="docs/screenshots/biblioteca.png" alt="Biblioteca con los mapas de un juego">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>📍 Pines con icono, color y nota</h3>
+      74 iconos en 9 categorías (lugares, enemigos, tesoros, vehículos…) y una categoría <b>Recientes</b> con los 6 últimos que usaste en el juego.
+      <br><br>
+      <img src="docs/screenshots/editor-pin.png" alt="Panel Añadir pin con el selector de iconos y la categoría Recientes">
+    </td>
+    <td width="50%" valign="top">
+      <h3>👁️ Encontrado / pendiente</h3>
+      Un clic en el ojo del popup marca el pin como encontrado: queda translúcido y suma al progreso.
+      <br><br>
+      <img src="docs/screenshots/popup-pin.png" alt="Popup de un pin con nota y el botón ojo de encontrado">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🔤 Textos sobre el mapa</h3>
+      Rótulos en letra pixel para nombrar regiones, ciudades o avisos. También se pueden marcar como encontrados.
+      <br><br>
+      <img src="docs/screenshots/editor-texto.png" alt="Panel Añadir texto con un rótulo rojo sobre el mapa">
+    </td>
+    <td width="50%" valign="top">
+      <h3>📊 Progreso estilo HUD</h3>
+      Encontrados del mapa y del juego, barra de bloques, filtros Pendientes / Encontrados y <b>COMPLETADO</b> al llegar al 100 %.
+      <br><br>
+      <img src="docs/screenshots/mapa-espacial.png" alt="Mapa espacial con el panel de progreso desplegado">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🧹 Empezar de cero</h3>
+      <b>Limpiar mapa</b> o <b>Limpiar juego</b> borra todos los pines y textos de una vez, con confirmación. Las imágenes quedan como las cargaste.
+      <br><br>
+      <img src="docs/screenshots/limpiar-juego.png" alt="Diálogo de confirmación de Limpiar juego">
+    </td>
+    <td width="50%" valign="top">
+      <h3>🔍 Visor fluido</h3>
+      <ul>
+        <li>Zoom suave con la rueda, hacia el cursor</li>
+        <li>Zoom con touchpad: pellizcar o deslizar con dos dedos</li>
+        <li>Botón <b>1:1</b> / ajustar a la ventana</li>
+        <li>Pantalla completa</li>
+        <li>Selector para saltar entre los mapas del juego</li>
+        <li>El favicon se pone <b>verde</b> con el mapa completado</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+> Las capturas usan mapas y portadas de demostración generados para este README; no son de ningún juego real.
+
+---
+
+## 🚀 Inicio rápido
+
+1. **Descarga** el proyecto (`Code → Download ZIP`) o clónalo:
+   ```bash
+   git clone https://github.com/saulolo/waypoint.git
+   ```
+2. **Abre** `index.html` con doble clic en **Chrome** o **Edge**.
+   Si se abre con otro navegador: clic derecho → *Abrir con* → Chrome o Edge.
+3. **Crea un juego**, entra en él y **arrastra** las imágenes de sus mapas.
+
+Eso es todo: sin instalar nada, sin servidor y sin internet.
+
+> [!NOTE]
+> Firefox y Safari no están soportados.
+
+---
+
+## ⌨️ Controles
+
+| Acción | Cómo |
+| --- | --- |
+| Zoom | Rueda del ratón (hacia el cursor), touchpad (pellizcar o deslizar con dos dedos), botones **+ / −** o doble clic |
+| Mover el mapa | Arrastrar |
+| Añadir pin / texto | Botones **pin +** y **T +**, abajo a la derecha |
+| Colocar el borrador | Arrastrarlo o hacer clic en el mapa |
+| Mover un pin o texto | Mantener pulsado y arrastrar (se guarda al soltar) |
+| Ver / editar / borrar | Clic en el pin o texto → popup |
+| Marcar encontrado | Botón 👁️ del popup |
+| Tamaño real / ajustar | Botón **1:1** |
+| Pantalla completa | Botón de pantalla completa (salir: el mismo botón o <kbd>Esc</kbd>) |
+| Cerrar paneles, popups y diálogos | <kbd>Esc</kbd> |
+| Volver | **← Mapas**, **← Juegos** o el botón atrás del navegador |
+
+---
+
+## 📖 Guía completa
+
+<details>
+<summary><b>🎮 Juegos (inicio)</b></summary>
 
 El inicio muestra una tarjeta por juego, tipo carátula. Los mapas siempre están dentro de un juego.
 
 - **Crear juego**: botón *Crear juego*. El nombre es obligatorio (hasta 100 caracteres, puede repetirse) y la portada es opcional.
-- **Portada**: elige un archivo (*Elegir imagen*), arrastra una imagen al diálogo o pégala con **Ctrl+V**. Verás una vista previa antes de guardar y puedes quitarla con *Quitar*.
-  - Para pegar desde internet: clic derecho en la imagen → *Copiar imagen* (no «Copiar dirección de la imagen») y **Ctrl+V** en el diálogo.
-  - Formatos: JPG, PNG y WebP. Se guarda una versión reducida (lado mayor 600 px); la original no se conserva.
+- **Portada**: elige un archivo (*Elegir imagen*), arrastra una imagen al diálogo o pégala con <kbd>Ctrl</kbd>+<kbd>V</kbd>. Verás una vista previa antes de guardar y puedes quitarla con *Quitar*.
+  - Para pegar desde internet: clic derecho en la imagen → *Copiar imagen* (no «Copiar dirección de la imagen») y <kbd>Ctrl</kbd>+<kbd>V</kbd> en el diálogo.
+  - Formatos: JPG, PNG y WebP. Se guarda una versión reducida (lado mayor 600 px).
   - Sin portada, la tarjeta muestra un recuadro neón con la inicial del nombre.
 - **Orden**: el último juego usado va primero. Abrir un juego o uno de sus mapas cuenta como usarlo.
-- **Renombrar**, **cambiar portada** (también quitarla) y **borrar**: iconos en la esquina de la tarjeta. Borrar un juego **borra también todos sus mapas** y pide confirmación con el número de mapas; no se puede deshacer.
-- Soltar imágenes en el inicio no las carga: avisa «Entra en un juego para cargar mapas».
+- **Renombrar**, **cambiar portada** y **borrar**: iconos en la esquina de la tarjeta. Borrar un juego **borra también todos sus mapas**, pide confirmación y no se puede deshacer.
 - La dirección de un juego (`#/game/<id>`) es estable: recargar (F5) reabre el mismo juego.
 
-### Mapas de un juego
+</details>
 
-Al abrir un juego ves su cabecera (**← Juegos**, portada, nombre y número de mapas) y la cuadrícula de sus mapas.
+<details>
+<summary><b>🗂️ Mapas de un juego</b></summary>
 
-- **Cargar mapas**: botón *Cargar mapas* (o *Elegir archivos* con el juego vacío), o arrastra las imágenes sobre la ventana. Puedes cargar varias a la vez, siempre dentro del juego abierto.
+- **Cargar mapas**: botón *Cargar mapas* o arrastra las imágenes sobre la ventana. Puedes cargar varias a la vez.
 - **Formatos**: JPG, PNG y WebP. Los demás archivos se saltan con un aviso.
-- **Imágenes muy grandes** (más de 16384 px de lado o más de 100 MB): se pregunta antes de guardarlas, porque pueden ir lentas. *Continuar* la guarda; *Cancelar* la salta.
-- **Nombre**: por defecto el del archivo sin extensión. Puede repetirse.
-- **Orden**: alfabético por nombre (sin distinguir mayúsculas ni acentos).
-- **Renombrar**: icono del lápiz en la tarjeta. El nombre no puede quedar vacío.
-- **Borrar**: icono de la papelera. Pide confirmación y no se puede deshacer.
-- En cualquier diálogo, **Esc** cancela sin cambios.
-- Las confirmaciones (borrar, imagen muy grande) son diálogos pequeños con el mensaje y dos botones.
+- **Imágenes muy grandes** (más de 16384 px de lado o más de 100 MB): se pregunta antes de guardarlas, porque pueden ir lentas.
+- **Nombre**: por defecto el del archivo sin extensión. **Orden**: alfabético.
+- **Renombrar** (lápiz) y **borrar** (papelera) desde la tarjeta. Borrar pide confirmación.
 
-### Visor
+</details>
 
-- Clic en una tarjeta para abrir el mapa a pantalla completa, ajustado a la ventana.
-- **Panel lateral**: arriba a la izquierda, encima del mapa, con **← Mapas**, el nombre del juego y el nombre del mapa. Ocupa media ventana de alto y tapa esa parte del mapa.
-  - Al entrar en un mapa está **plegado**: solo se ve la pestaña **▶** en el borde izquierdo. Púlsala para abrirlo; **◀** lo vuelve a plegar. Plegarlo o abrirlo no mueve ni cambia el zoom del mapa. Si cambias de mapa con el selector, sigue abierto.
-  - **Selector de mapas**: si el juego tiene 2 o más mapas, el nombre del mapa lleva un chevron y debajo la lista de mapas del juego (miniatura y nombre, en orden alfabético), **abierta por defecto**. El mapa abierto aparece resaltado; elegir otro lo abre sin volver a la biblioteca (**Atrás** vuelve al anterior). La lista solo se cierra a mano: otro clic en el nombre o **Esc**.
-  - La rueda y el arrastre sobre el panel no mueven el mapa.
-- **Rueda del ratón**: zoom continuo hacia el punto bajo el cursor. Cada clic de rueda acerca o aleja un poco (hacen falta 3 clics para doblar el tamaño).
-- **Touchpad**: deslizar con dos dedos o pellizcar hace zoom del mapa (no de la página).
-- **Botones + / −** y **doble clic**: un paso de zoom (el doble o la mitad).
-- **Rango de zoom**: desde 1/4 de "mapa entero visible" hasta 4× el tamaño real.
-- **Botones de vista** (abajo a la derecha, encima de + / −, cada uno en su propia caja):
-  - **T con +**: añade un texto (ver *Textos*).
-  - **Pin con +**: añade un pin (ver *Pines*).
-  - **Pantalla completa**: la app ocupa todo el monitor, sin la interfaz del navegador. En ella solo se ven el mapa, los botones y el panel de progreso: el panel lateral se oculta y vuelve como estaba al salir. Se sale con el mismo botón o con **Esc**. Salir del mapa también sale de pantalla completa.
-  - **1:1 / ajustar**: un solo botón. Muestra **1:1** y pone el mapa a tamaño real, manteniendo el punto que estaba en el centro. Con el mapa a tamaño real cambia a un recuadro, y al pulsarlo deja el mapa entero visible y centrado. Si haces zoom con la rueda, vuelve a mostrar **1:1**.
-- **Arrastrar**: mueve el mapa. Puede salir de la ventana por cualquier borde, pero siempre queda un trozo visible (100 px) para no perderlo.
-- Con **reducir movimiento** activado, la rueda, 1:1 y ajustar saltan a la vista final sin animar.
-- **← Mapas** (vuelve al juego del mapa) o el botón atrás del navegador para volver.
-- La dirección (`#/map/<id>`) es estable: recargar (F5) reabre el mismo mapa.
+<details>
+<summary><b>🔍 Visor</b></summary>
 
-### Pines
+- **Panel lateral** (arriba a la izquierda): **← Mapas**, el juego y el mapa. Empieza plegado; la pestaña **▶** lo abre.
+  - **Selector de mapas**: con 2 o más mapas en el juego, la lista de mapas (miniatura y nombre) para saltar de uno a otro sin volver a la biblioteca.
+- **Zoom**: rueda (3 clics doblan el tamaño), touchpad, **+ / −** o doble clic. Desde 1/4 del "mapa entero" hasta 4× el tamaño real.
+- **Arrastrar** mueve el mapa; siempre queda un trozo visible para no perderlo.
+- **Botones de vista** (abajo a la derecha): añadir texto, añadir pin, pantalla completa y **1:1 / ajustar**.
+- **Pantalla completa**: solo el mapa, los botones y el progreso. Se sale con el mismo botón o <kbd>Esc</kbd>.
+- Con **reducir movimiento** activado en el sistema, nada se anima.
 
-Marcas sobre el mapa con un icono, un color, un nombre y una nota. Se guardan en el mapa, en el sitio exacto de la imagen: no cambian de tamaño en pantalla al hacer zoom.
+</details>
 
-- **Añadir**: botón **pin con +**. A la derecha se abre el panel *Añadir pin* y cae un pin borrador en el centro de la zona libre del mapa (nunca encima de otro pin: si lo taparía, cae al lado). Mientras está abierto, los botones de vista y + / − se ocultan; el mapa se sigue moviendo y haciendo zoom.
-  - **Colocarlo**: arrástralo, o haz clic en el mapa para llevarlo a ese punto. No puede salir de la imagen.
-  - **Nombre** (hasta 60 caracteres) y **Nota** (hasta 500, admite varias líneas). Sin nombre, se usa el del icono.
-  - **Color**: 8 opciones (dorado, blanco, negro, rojo, naranja, verde, cian y violeta).
-  - **Icono**: abre al lado el selector con 54 iconos en 8 categorías plegables (Por defecto, Localizaciones, Enemigos, Tesoros, Equipo, Misiones, Información y Viaje; "Por defecto" es una mano que señala) y la barra de **tamaño** (20–64 px). Los cambios se ven al momento en el borrador. *Listo* o **Esc** lo cierran.
-  - **Último usado**: el icono y el color del último pin guardado en cualquier mapa del juego. El borrador ya cae con ellos; el botón los vuelve a aplicar. El tamaño empieza siempre en 32 px.
-  - **Guardar** lo deja en el mapa. **Cancelar** o **Esc** lo descartan.
-- **Ver**: pasa el ratón por un pin para ver su nombre; haz clic para ver nombre, nota, *Editar* y *Borrar*. El popup se cierra con su ×, **Esc** o un clic en el mapa.
-- **Mover**: mantén pulsado un pin y arrástralo; se guarda al soltar. También funciona con el panel *Añadir pin* abierto (ahí, un clic sin arrastrar sobre un pin lleva el borrador a ese punto).
-- **Borrar**: *Borrar* en su popup; pide confirmación y no se puede deshacer. Borrar un mapa o un juego borra también sus pines.
-- **Encontrados**: en el popup de un pin, el botón con un **ojo** (arriba a la derecha) lo marca como encontrado: el pin queda translúcido al momento y el ojo se muestra tachado. Púlsalo otra vez para volver a marcarlo como pendiente. Se guarda en el navegador.
-- **Progreso**: arriba a la derecha, un panel estilo HUD arcade, **plegado** al entrar: una píldora con los encontrados del mapa ("12/40"). Púlsala para desplegarlo (con el chevron se vuelve a plegar):
-  - **Mapa**: encontrados / total, porcentaje y una barra de 20 bloques (cada bloque, 5 %). Sin pines dice *Sin pines*; con todos encontrados, **COMPLETADO** en verde neón (parpadea una vez si lo consigues marcando el último).
-  - **Juego**: lo mismo sumando todos los mapas del juego (si no se puede leer, "—").
-  - Cuentan todos los pines, también los ocultos por el filtro; los textos no. Las cifras cambian al momento al marcar, crear o borrar pines.
-  - Se oculta mientras añades o editas un pin o un texto; en pantalla completa sigue visible.
-- **Filtro de pines**: en el panel de progreso, bajo las barras, dos botones con icono y su cifra: **Pendientes** y **Encontrados**. Cada uno muestra u oculta los pines de ese tipo (un icono tachado = ocultos); con los dos activos se ven todos, con solo **Encontrados** ves únicamente los ya hallados, y con los dos apagados no se ve ninguno. El filtro se guarda por mapa. Si marcas un pin con su filtro oculto, el pin desaparece al cerrar su popup.
-- **Editar**: *Editar* en su popup abre el panel *Editar pin* con nombre, nota, icono, color y tamaño del pin. El pin se convierte en el borrador, en su mismo sitio (no cae): cambia lo que quieras y muévelo arrastrándolo o con un clic en el mapa. **Guardar** aplica los cambios (con el nombre vacío se usa el del icono); **Cancelar** o **Esc** lo dejan como estaba. Editar no cambia *Último usado* ni si el pin está encontrado. Si el filtro oculta el pin, al guardar no se ve.
+<details>
+<summary><b>📍 Pines</b></summary>
 
-### Textos
+Marcas con icono, color, nombre y nota, en el sitio exacto de la imagen. No cambian de tamaño en pantalla con el zoom.
 
-Rótulos sobre el mapa (el nombre de una ciudad, una región o un río), en letra pixel con contorno y sin fondo. Se guardan en el mapa, en el sitio exacto de la imagen: no cambian de tamaño en pantalla al hacer zoom. Los filtros de pines no los ocultan.
+- **Añadir**: botón **pin +**. Cae un borrador en una zona libre del mapa (nunca encima de otro pin).
+  - **Nombre** (hasta 60) y **Nota** (hasta 500, varias líneas). Sin nombre, se usa el del icono.
+  - **Color**: dorado, blanco, negro, rojo, naranja, verde, cian o violeta.
+  - **Icono**: 74 iconos en 9 categorías plegables (Por defecto, Localizaciones, Enemigos, Tesoros, Equipo, Misiones, Información, Viaje y Vehículos), con nave espacial, tren, avión, helicóptero, montura, submarino, puente, faro, mina, templo, ruinas, herrero, posada, banco, mercader, documento, grabación, mapa, estandarte y más. **Tamaño**: 20–64 px.
+  - **Recientes**: la primera categoría, con los 6 últimos iconos distintos que usaste en el juego. El icono elegido se marca también en su categoría.
+  - **Último usado**: el borrador cae con el icono y el color del último pin del juego.
+  - **Guardar** lo deja en el mapa; **Cancelar** o <kbd>Esc</kbd> lo descartan.
+- **Ver**: pasa el ratón para ver el nombre; clic para el popup con nota, 👁️, *Editar* y *Borrar*.
+- **Encontrado**: el ojo del popup lo marca; el pin queda translúcido. Otro clic lo devuelve a pendiente.
+- **Mover**: mantén pulsado y arrastra; se guarda al soltar.
+- **Editar**: cambia nombre, nota, icono, color, tamaño y posición. No cambia si está encontrado.
+- **Borrar**: desde el popup, con confirmación.
 
-- **Añadir**: botón **T con +** (encima del de pin). A la derecha se abre el panel *Añadir texto* y cae un texto borrador en el centro de la zona libre del mapa. Mientras está abierto, los botones de vista y + / − se ocultan.
-  - **Colocarlo**: arrástralo, o haz clic en el mapa para llevarlo a ese punto. No puede salir de la imagen.
-  - **Texto** (obligatorio, una línea, hasta 40 caracteres; se pinta tal cual lo escribes) y **Nota** (opcional, hasta 500, solo se ve en el popup).
-  - **Color**: los mismos 8 que los pines. **Tamaño**: de 8 a 32 px. Empieza siempre en blanco y 12 px.
-  - **Guardar** (se activa al escribir el texto) lo deja en el mapa. **Cancelar** o **Esc** lo descartan.
-- **Ver**: pasa el ratón por un texto con nota para verla; haz clic para ver el texto, su nota, *Editar* y *Borrar*. El popup se cierra con su ×, **Esc** o un clic en el mapa.
-- **Mover**: mantén pulsado un texto y arrástralo; se guarda al soltar. Con los paneles *Añadir pin* o *Añadir texto* abiertos, un clic sin arrastrar sobre un texto lleva el borrador a ese punto.
-- **Editar**: *Editar* en su popup abre el panel *Editar texto* con texto, nota, color y tamaño. El texto se convierte en el borrador, en su mismo sitio: cambia lo que quieras y muévelo como al añadir. **Guardar** (desactivado con el texto vacío) aplica los cambios; **Cancelar** o **Esc** lo dejan como estaba. Mientras editas un texto, un clic en un pin tampoco abre su popup: lleva el borrador ahí.
-- **Borrar**: *Borrar* en su popup; pide confirmación y no se puede deshacer. Borrar un mapa o un juego borra también sus textos.
+</details>
 
-### Aspecto
+<details>
+<summary><b>🔤 Textos</b></summary>
 
-- Tema arcade retro: neón, letra pixel, fondo con grid en movimiento y scanlines.
-- Cada tarjeta de juego y de mapa lleva un color de acento (cian, magenta, amarillo, verde, por turnos). Los nombres se ven en mayúsculas.
-- Los botones se distinguen por lo que hacen: confirmar (guardar, crear…) en cian, **cancelar** en violeta, **editar** en dorado, **borrar** en magenta y los de navegación en gris.
-- En el visor, la imagen del mapa se ve limpia, sin efectos encima.
-- **Icono**: la pestaña y la cabecera llevan el mismo dibujo pixel art, un pin magenta sobre un mapa plegado cian. Con un mapa abierto y todos sus pines encontrados (**COMPLETADO**), el pin de la pestaña se pone verde; al salir del mapa vuelve a magenta. El de la cabecera no cambia.
-- Si tienes activado **reducir movimiento** en Windows (*Configuración → Accesibilidad → Efectos visuales → Efectos de animación*, desactivado), la app no anima nada.
-- La letra pixel no dibuja bien algunas vocales acentuadas en mayúsculas (la "Í" sale como "ı"). El nombre guardado no cambia: solo es cómo se ve.
+Rótulos en letra pixel con contorno y sin fondo, para nombrar regiones, ciudades o ríos.
 
-## Dónde se guardan tus juegos y mapas
+- **Añadir**: botón **T +**. **Texto** (obligatorio, hasta 40), **Nota** (opcional, se ve al pasar el ratón y en el popup), **color** (los 8 de los pines) y **tamaño** (8–32 px).
+- **Encontrado**: el mismo ojo que los pines; el texto queda translúcido. Los textos **no** cuentan en el progreso ni los ocultan los filtros.
+- **Mover**, **editar** y **borrar**: igual que los pines.
 
-Todo se guarda **en el navegador** (IndexedDB), en este equipo. No se sube nada a ningún sitio.
+</details>
 
-Ten en cuenta:
+<details>
+<summary><b>📊 Progreso, filtros y limpiar</b></summary>
 
-- **Borrar los datos de navegación** de Chrome/Edge (cookies y datos de sitios) **borra tus juegos, portadas, mapas, pines y textos**. Aún no hay exportar/importar copias de seguridad.
-- Los datos son **de ese navegador y ese perfil**: Chrome y Edge, o dos perfiles de Chrome, tienen bibliotecas separadas.
-- Puedes **mover o renombrar la carpeta** del proyecto: los datos no dependen de la ruta.
-- Una ventana de **incógnito** no ve tu biblioteca y la pierde al cerrarse.
-- La app pide al navegador *almacenamiento persistente* para reducir el riesgo de que lo borre por falta de espacio. Si el disco se llena, verás el aviso "Sin espacio de almacenamiento".
+Panel tipo HUD arriba a la derecha, **plegado** al entrar (una píldora con "encontrados/total" del mapa). Púlsalo para desplegarlo:
 
-## Estructura del proyecto
+- **Mapa** y **Juego**: encontrados / total, porcentaje y barra de 20 bloques. Con todos encontrados: **COMPLETADO** en verde neón, y el favicon de la pestaña también se pone verde.
+- **Filtros**: **Pendientes** y **Encontrados** muestran u ocultan los pines de cada tipo. Se guardan por mapa.
+- **Limpiar mapa** / **Limpiar juego**: borran todos los pines y textos del mapa abierto o de todos los mapas del juego.
+  - Piden confirmación con el recuento ("Se borrarán 3 pines y 2 textos de «Mapa»") y **no se puede deshacer**.
+  - No tocan las imágenes, los mapas ni los filtros.
+  - Solo aparecen si hay algo que borrar.
+
+</details>
+
+---
+
+## 🔒 Tus datos
+
+Todo se guarda **en tu navegador** (IndexedDB), en tu equipo. **No se sube nada a ningún sitio.**
+
+- Pines y textos ocupan muy poco (unos cientos de bytes cada uno); lo que más ocupa son las imágenes de los mapas.
+- **Borrar los datos de navegación** de Chrome/Edge (cookies y datos de sitios) **borra tus juegos, mapas, pines y textos**. Aún no hay exportar/importar copias de seguridad.
+- Los datos son **de ese navegador y ese perfil**. Una ventana de incógnito no los ve.
+- Puedes **mover o renombrar la carpeta** del proyecto sin perder nada.
+
+---
+
+## 🛠️ Cómo está hecho
+
+- **HTML, CSS y JavaScript sin frameworks ni build.** Se abre desde el disco (`file://`), así que usa scripts clásicos en lugar de ES modules.
+- **Capas**: `ui → services → data`, con IndexedDB solo en `data/`.
+- **[Leaflet](https://leafletjs.com/) 1.9.4** para el visor, con zoom de rueda propio.
+- **Todo local**: Leaflet y las fuentes van copiados en `vendor/`; nada de CDN.
+- **Desarrollo guiado por specs**: cada función nace en una especificación de [`specs/`](specs/) y tiene su prueba de aceptación en `tools/acceptance/`, que se ejecuta en Chrome headless con `tools/cdp-eval.mjs`.
 
 ```
 index.html     punto de entrada
 css/           estilos (colores en css/tokens.css, efectos arcade en css/effects.css)
 js/            código de la app (core, data, services, ui)
 img/           favicon pixel art (normal y mapa completado)
-vendor/        Leaflet 1.9.4 y fuentes, copiados para funcionar sin internet
-specs/         especificaciones de cada fase
+vendor/        Leaflet 1.9.4 y fuentes, para funcionar sin internet
+specs/         especificaciones de cada función
+tools/         verificación en Chrome headless y pruebas de aceptación
+docs/          capturas de este README
 ```
 
-La documentación técnica está en [`CLAUDE.md`](CLAUDE.md) y las especificaciones en [`specs/`](specs/).
+La documentación técnica está en [`CLAUDE.md`](CLAUDE.md).
 
-## Próximamente
+---
 
-- Filtros por categoría y ocultar textos.
-- Ideas para después: categorías con color, rutas, exportar/importar copias de seguridad, tiles para imágenes gigantes.
+## 🗺️ Próximamente
 
-## Créditos
+- Exportar / importar copias de seguridad.
+- Filtros por categoría de icono.
+- Rutas entre puntos.
+- Teselas para imágenes gigantes.
 
-- [Leaflet](https://leafletjs.com/) 1.9.4: licencia BSD-2-Clause (`vendor/leaflet/LICENSE`).
-- [Press Start 2P](https://github.com/google/fonts/tree/main/ofl/pressstart2p): SIL Open Font License 1.1 (`vendor/fonts/press-start-2p/OFL.txt`). Convertida de TTF a WOFF2 sin cambios en los glifos.
-- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono): SIL Open Font License 1.1 (`vendor/fonts/jetbrains-mono/OFL.txt`).
+---
+
+## 🙏 Créditos
+
+- [Leaflet](https://leafletjs.com/) 1.9.4 — BSD-2-Clause (`vendor/leaflet/LICENSE`).
+- [Press Start 2P](https://github.com/google/fonts/tree/main/ofl/pressstart2p) — SIL Open Font License 1.1 (`vendor/fonts/press-start-2p/OFL.txt`).
+- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) — SIL Open Font License 1.1 (`vendor/fonts/jetbrains-mono/OFL.txt`).
+- Iconos, favicon y mapas de demostración: dibujados para Waypoint.
+
+<div align="center">
+<br>
+<sub>Hecho con ❤️ y muchas horas buscando cofres.</sub>
+</div>

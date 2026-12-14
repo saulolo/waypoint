@@ -11,6 +11,7 @@
  *   layer.stopEditing(id, marker); // lo vuelve a pintar con los datos nuevos, o los originales con null
  *   layer.focus(id);       // foco en el pin; false si no está pintado
  *   layer.counts();        // SPEC 12: { total, found } del mapa, también los ocultos y el que se edita
+ *   layer.clear();         // SPEC 14 ("Limpiar"): quita todos los pines de la capa y de memoria; emite onCountsChange
  *   layer.destroy();       // quita marcadores y listeners (antes de leafletMap.remove())
  *
  * Cada pin es un L.Marker con L.divIcon: el glifo de pinIcons a `size` px de pantalla (no cambia con
@@ -560,6 +561,24 @@
       });
     }
 
+    /**
+     * "Limpiar mapa" / "Limpiar juego" (SPEC 14): el visor ya los borró de IndexedDB; aquí se quitan
+     * todos de la capa y de memoria. Cierra antes el popup abierto. Las cifras pasan a 0/0.
+     */
+    function clear() {
+      leafletMap.closePopup();
+      Object.keys(savedPins).forEach(function (id) {
+        savedPins[id].remove();
+      });
+      savedPins = {};
+      popups = {};
+      foundButtons = {};
+      markers = {};
+      hidden = {};
+      editing = {};
+      emitCounts();
+    }
+
     function destroy() {
       destroyed = true;
       placeHandler = null;
@@ -580,6 +599,7 @@
     return {
       load: load,
       add: add,
+      clear: clear,
       setPlacing: setPlacing,
       setHideFound: setHideFound,
       setHidePending: setHidePending,
@@ -598,5 +618,6 @@
     toLatLng: toLatLng,
     toRelative: toRelative,
     tooltipContent: tooltipContent,
+    FOUND_ICONS: EYE_SVG + EYE_OFF_SVG, // los dos ojos del botón "Encontrado" (también en textos, SPEC 14)
   };
 })(window.Waypoint);

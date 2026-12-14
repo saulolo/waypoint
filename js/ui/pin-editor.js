@@ -27,7 +27,10 @@
  * Los textos guardados (SPEC 10) se comportan igual.
  *
  * El botón "Icono" abre el selector (.pin-picker), un segundo panel a la izquierda del de pin, con
- * los iconos por categoría (plegables: al abrir, solo la del icono actual) y la barra de tamaño.
+ * los iconos por categoría (plegables: al abrir, solo la del icono actual y "Recientes") y la barra de tamaño.
+ * "Recientes" (SPEC 14, markerService.recentIcons) va la primera, con los 6 últimos iconos distintos
+ * usados en el juego; sin pines no aparece. Sus radios son de otro grupo: el icono actual se marca
+ * en "Recientes" y en su categoría.
  * Elegir o mover la barra se aplica al momento;
  * "Listo" o Esc lo cierran (Esc con el selector abierto no cancela el pin).
  *
@@ -225,6 +228,10 @@
     pickerBody.appendChild(pickerTitle);
 
     var iconRadioName = "pin-picker-icon-" + uid;
+    // "Recientes" (SPEC 14) usa otro grupo de radios: así el icono actual se ve marcado a la vez
+    // en "Recientes" y en su categoría (con un solo `name`, el navegador solo marca uno).
+    var recentRadioName = "pin-picker-recent-" + uid;
+    var RECENT_LIMIT = 6;
     // Categorías plegables: el encabezado es un botón con chevron. La cuadrícula contraída va con
     // [hidden], así sus radios no reciben foco. id de categoría → { toggle, grid }.
     var categoryParts = {};
@@ -248,7 +255,7 @@
       return found;
     }
 
-    pinIcons.CATEGORIES.forEach(function (category) {
+    function buildCategory(category, radioName) {
       var group = el("fieldset", "pin-picker__category");
       var legend = el("legend", "pin-picker__heading");
       var toggle = el("button", "pin-picker__toggle");
@@ -269,7 +276,7 @@
         var option = el("label", "pin-picker__option");
         var radio = el("input", "pin-picker__radio");
         radio.type = "radio";
-        radio.name = iconRadioName;
+        radio.name = radioName;
         radio.value = icon.id;
         var glyph = el("span", "pin-picker__glyph");
         glyph.innerHTML = pinIcons.svg(icon.id);
@@ -279,8 +286,26 @@
         grid.appendChild(option);
       });
       group.appendChild(grid);
-      pickerBody.appendChild(group);
+      return group;
+    }
+
+    pinIcons.CATEGORIES.forEach(function (category) {
+      pickerBody.appendChild(buildCategory(category, iconRadioName));
     });
+
+    // "Recientes" (SPEC 14): los últimos iconos distintos usados en el juego, como primera categoría.
+    // Sin pines (o sin ninguno del catálogo), no se añade.
+    function addRecentCategory(iconIds) {
+      var icons = iconIds.filter(pinIcons.exists).map(function (id) {
+        return { id: id, label: pinIcons.label(id) };
+      });
+      if (!icons.length) {
+        return;
+      }
+      var group = buildCategory({ id: "recent", label: "Recientes", icons: icons }, recentRadioName);
+      group.classList.add("pin-picker__category--recent");
+      pickerBody.insertBefore(group, pickerTitle.nextSibling);
+    }
 
     // Tamaño: 20–64 px en pasos de 4, con el valor visible.
     var sizeField = el("div", "dialog__field pin-picker__size");
@@ -325,7 +350,7 @@
       if (!categoriesInitialized) {
         categoriesInitialized = true;
         Object.keys(categoryParts).forEach(function (id) {
-          setCategoryExpanded(id, id === current);
+          setCategoryExpanded(id, id === current || id === "recent");
         });
       } else if (current) {
         setCategoryExpanded(current, true);
@@ -361,8 +386,9 @@
 
     // Elegir icono o mover la barra cambia el borrador al momento; el selector sigue abierto.
     picker.addEventListener("change", function (event) {
-      if (event.target.name === iconRadioName) {
+      if (event.target.name === iconRadioName || event.target.name === recentRadioName) {
         draft.icon = event.target.value;
+        renderPicker(); // marca el mismo icono en "Recientes" y en su categoría
         renderStyle();
       }
     });
@@ -738,6 +764,11 @@
       nameInput.focus();
     }
 
+    // "Recientes" se lee a la vez que "Último usado"; si falla, el selector sale sin esa categoría.
+    var recentRead = markerService.recentIcons(map.gameId, RECENT_LIMIT).catch(function (error) {
+      console.error("[pin-editor] No se pudieron leer los iconos recientes:", error);
+      return [];
+    });
     markerService
       .lastStyle(map.gameId)
       .catch(function (error) {
@@ -745,9 +776,16 @@
         return null;
       })
       .then(function (found) {
+        return recentRead.then(function (recent) {
+          return { found: found, recent: recent };
+        });
+      })
+      .then(function (read) {
+        var found = read.found;
         if (closed) {
           return;
         }
+        addRecentCategory(read.recent);
         lastStyle = found;
         // El tamaño no se hereda: el borrador empieza siempre en SIZE.default (el botón sí lo aplica).
         // Al editar, el borrador empieza con el estilo del pin (createDraft).

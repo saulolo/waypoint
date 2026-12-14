@@ -42,6 +42,12 @@
   paint-order: stroke fill;
 }
 
+/* Encontrado (SPEC 14): siempre translúcido, como .pin--found. La opacidad va en .label-glyph
+   (texto y contorno), no en el contenedor que Leaflet coloca. */
+.label--found .label-glyph {
+  opacity: var(--pin-found-opacity);
+}
+
 /* --- Colores --- */
 
 .label--gold { color: var(--color-pin-gold); }
@@ -75,9 +81,7 @@
 
 /* --- Popup (reutiliza el estilo arcade de .pin-popup) --- */
 
-.label-popup .label-popup__text {
-  padding-right: var(--space-4); /* sitio para la × del popup */
-}
+/* Desde SPEC 14 el texto va en .pin-popup__header con el ojo: el sitio de la × lo deja la cabecera. */
 
 /* "Editar" y "Borrar" (SPEC 11) se reparten como en el pin: .pin-popup__actions (space-between). */
 
