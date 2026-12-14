@@ -13,6 +13,7 @@ Sigue tu progreso en videojuegos marcando pines y textos sobre las imágenes de 
 ![Chrome / Edge](https://img.shields.io/badge/Chrome%20%7C%20Edge-soportado-ff006e?style=flat-square&logo=googlechrome&logoColor=white)
 ![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=flat-square&logo=leaflet&logoColor=white)
 
+[![Descargar](https://img.shields.io/badge/Descargar-ZIP-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/saulolo/waypoint/archive/refs/heads/main.zip)
 [![Invítame una Poción](https://img.shields.io/badge/Inv%C3%ADtame%20una-Poci%C3%B3n-003087?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/sauloloDev)
 
 [Funciones](#-funciones) · [Inicio rápido](#-inicio-rápido) · [Controles](#️-controles) · [Guía](#-guía-completa) · [Invítame una Poción](#-invítame-una-poción) · [Autor](#-autor)
@@ -249,18 +250,65 @@ Todo se guarda **en tu navegador** (IndexedDB), en tu equipo. **No se sube nada 
 - **Todo local**: Leaflet y las fuentes van copiados en `vendor/`; nada de CDN.
 - **Desarrollo guiado por specs**: cada función nace en una especificación de [`specs/`](specs/) y tiene su prueba de aceptación en `tools/acceptance/`, que se ejecuta en Chrome headless con `tools/cdp-eval.mjs`.
 
-```
-index.html     punto de entrada
-css/           estilos (colores en css/tokens.css, efectos arcade en css/effects.css)
-js/            código de la app (core, data, services, ui)
-img/           favicon pixel art (normal y mapa completado)
-vendor/        Leaflet 1.9.4 y fuentes, para funcionar sin internet
-specs/         especificaciones de cada función
-tools/         verificación en Chrome headless y pruebas de aceptación
-docs/          capturas de este README
+La documentación técnica está en [`CLAUDE.md`](CLAUDE.md).
+
+<details>
+<summary><b>Estado del proyecto</b></summary>
+
+- [x] Biblioteca de mapas con IndexedDB (SPEC 01)
+- [x] Tema arcade retro: neón, letra pixel y scanlines (SPEC 02)
+- [x] Carpetas de juegos con portada (SPEC 03)
+- [x] Zoom fluido con rueda y touchpad (SPEC 04)
+- [x] Panel lateral del visor (SPEC 05)
+- [x] Controles de vista: 1:1 y pantalla completa (SPEC 06)
+- [x] Selector de mapas (SPEC 07)
+- [x] Pines en el mapa (SPEC 08)
+- [x] Pines encontrados y filtros (SPEC 09)
+- [x] Textos en el mapa (SPEC 10)
+- [x] Editar pines y textos (SPEC 11)
+- [x] Panel de progreso (SPEC 12)
+- [x] Favicon retro que se pone verde al completar (SPEC 13)
+- [x] Más iconos, textos encontrados, Recientes y Limpiar (SPEC 14)
+- [ ] Exportar / importar copias de seguridad
+- [ ] Filtros por categoría de icono
+- [ ] Rutas entre puntos
+- [ ] Teselas para imágenes gigantes
+
+</details>
+
+<details>
+<summary><b>Estructura del proyecto</b></summary>
+
+```text
+waypoint/
+├── index.html     # Punto de entrada (doble clic)
+├── css/           # Estilos (colores en tokens.css, efectos arcade en effects.css)
+├── js/            # Código de la app: core, data, services, ui
+├── img/           # Favicon pixel art (normal y mapa completado)
+├── vendor/        # Leaflet 1.9.4 y fuentes, para funcionar sin internet
+├── specs/         # Especificación de cada función
+├── tools/         # Chrome headless (cdp-eval.mjs) y pruebas de aceptación
+└── docs/          # Capturas y logo de este README
 ```
 
-La documentación técnica está en [`CLAUDE.md`](CLAUDE.md).
+</details>
+
+<details>
+<summary><b>Arquitectura</b></summary>
+
+```mermaid
+flowchart LR
+    APP["app.js"] --> R["core/router.js"]
+    R --> V["ui/ (vistas)<br>juegos · biblioteca · visor"]
+    V --> S["services/<br>juegos · mapas · pines · textos"]
+    S --> D["data/<br>repositorios"]
+    D --> IDB[("IndexedDB<br>games · maps · images<br>markers · labels")]
+    V --> L["Leaflet 1.9.4"]
+```
+
+Cada capa solo usa la de abajo: la UI nunca toca IndexedDB y `data/` nunca toca el DOM.
+
+</details>
 
 <details>
 <summary><b>Flujo de trabajo (SDD) y commits</b></summary>
@@ -283,21 +331,19 @@ Tipos: `✨feat`, `🐛fix`, `📝docs`, `♻️refactor`, `💄style`, `🚀bui
 
 ---
 
-## 🗺️ Próximamente
-
-- Exportar / importar copias de seguridad.
-- Filtros por categoría de icono.
-- Rutas entre puntos.
-- Teselas para imágenes gigantes.
-
----
-
-## 🙏 Créditos
+## 🙏 Créditos y contacto
 
 - [Leaflet](https://leafletjs.com/) 1.9.4 — BSD-2-Clause (`vendor/leaflet/LICENSE`).
 - [Press Start 2P](https://github.com/google/fonts/tree/main/ofl/pressstart2p) — SIL Open Font License 1.1 (`vendor/fonts/press-start-2p/OFL.txt`).
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) — SIL Open Font License 1.1 (`vendor/fonts/jetbrains-mono/OFL.txt`).
 - Iconos, favicon y mapas de demostración: dibujados para Waypoint.
+- Inspirado en los mapas interactivos de la comunidad gamer, pero para cualquier juego y con tu progreso.
+
+Waypoint está hecho por [Saul Echeverri](https://github.com/saulolo). Si quieres escribirme:
+
+- GitHub: [github.com/saulolo](https://github.com/saulolo)
+- Correo electrónico: [saulolo@gmail.com](mailto:saulolo@gmail.com)
+- LinkedIn: [linkedin.com/in/saul-echeverri-duque](https://www.linkedin.com/in/saul-echeverri-duque/)
 
 ---
 
@@ -350,7 +396,27 @@ Más de 7 años desarrollando microservicios con Java, Spring Boot y Angular, pr
 
 ---
 
+## ⚖️ Aviso legal
+
+Waypoint no incluye mapas, portadas ni arte de ningún juego: las capturas de este README usan imágenes de demostración generadas por código. Los mapas que cargues se quedan en tu navegador y no se comparten con nadie. Cada juego y su arte pertenecen a sus dueños; Waypoint no tiene relación con ninguna compañía de videojuegos.
+
+## 📄 Metadatos del documento
+
+| Campo | Valor |
+| :---- | :---- |
+| Título | Waypoint — Tu mapa, tu 100 % |
+| Autor | Saul Echeverri (Saulolo) |
+| Funciones | SPEC 01 a SPEC 14 |
+| Última actualización | Diciembre de 2026 |
+| Notas | Guía técnica en [CLAUDE.md](CLAUDE.md). Especificaciones en [specs/](specs/). |
+
+---
+
 <p align="center">
   Hecho con ❤️ y muchas horas buscando cofres por <strong>Saulolo</strong><br>
-  <img src="docs/logo-saul.png" width="48" alt="Logo personal de Saul Echeverri">
+  saulolo@gmail.com
+</p>
+
+<p align="center">
+  <img src="docs/logo-saul.png" width="48" align="middle" alt="Logo personal de Saul Echeverri">
 </p>
